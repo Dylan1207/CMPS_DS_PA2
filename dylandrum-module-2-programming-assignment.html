@@ -1,0 +1,287 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CMPS 260: Module 2 Programming Assignment</title>
+<style>* { font-family: monospace; }</style>
+<script>
+
+// NOTE: You must implement the data structures using the no prototype approach.
+//       This is what the book uses, so you can copy it.
+//       See also: https://it.pointpark.edu/tutorials/no-prototype-vs-prototype/
+
+// NOTE: Please review the following links regularly:
+//       https://it.pointpark.edu/tutorials/arrays-vs-objects/
+//       https://it.pointpark.edu/tutorials/no-prototype-vs-prototype/
+//       https://it.pointpark.edu/tutorials/implementation-vs-interface/
+
+
+
+//--------------------------//
+// The stack data structure //
+//--------------------------//
+console.log("The stack data structure");
+
+// 1. Implement the stack data structure described in the book. Instead of
+//    using 'let items = [];' use 'var items = []'. Note that this
+//    implementation does not use the prototype (see project).
+
+function Stack() {
+    var items = [];
+
+    this.push = function(element) {
+        items.push(element);
+    };
+
+    this.pop = function() {
+        return items.pop();
+    };
+
+    this.peek = function() {
+        return items[items.length - 1];
+    };
+
+    this.isEmpty = function() {
+        return items.length === 0;
+    };
+
+    this.size = function() {
+        return items.length;
+    };
+
+    this.print = function() {
+        console.log(items.join(' '));
+    };
+}
+
+// 2. Write a simple test program that shows your stack works.
+var stack = new Stack();
+stack.push(1);
+stack.push(2);
+stack.push(3);
+stack.print();
+console.log(stack.pop());
+stack.print();
+
+
+
+//----------------------------------//
+// ECMAScript 6 and the Stack class //
+//----------------------------------//
+console.log("ECMAScript 6 and the Stack class");
+
+// Skip.
+
+
+
+//-------------------------------//
+// Solving problems using stacks //
+//-------------------------------//
+console.log("Solving problems using stacks");
+
+// 1. Use the prompt to ask for a decimal number. Then write a loop that divides
+//    the number by two in every iteration and prints the remainder (0 or 1).
+//    For example, if the number is 5 the remainder is 1 and the number in the
+//    next iteration should be 2 (5/2 rounded down).
+var decimalNumber = parseInt(prompt("Enter a decimal number:"));
+var num = decimalNumber;
+while (num > 0) {
+    console.log(num % 2);
+    num = Math.floor(num / 2);
+}
+
+// 2. The algorithm in (1) can be used to convert a decimal number to a binary
+//    number but there is one issue. What is the problem?
+// Remainders are printed in reverse order for binary conversion.
+
+// 3. Solve the problem in (2) using a stack.
+var remStack = new Stack();
+num = decimalNumber;
+while (num > 0) {
+    remStack.push(num % 2);
+    num = Math.floor(num / 2);
+}
+
+var binaryString = '';
+while (!remStack.isEmpty()) {
+    binaryString += remStack.pop();
+}
+
+console.log(`Binary of ${decimalNumber} is ${binaryString}`);
+
+
+
+//--------------------------//
+// The queue data structure //
+//--------------------------//
+console.log("The queue data structure");
+
+// 1. Describe the difference between a stack and a queue. Give one example
+//    where a stack is appropriate and one example where a queue is
+//    appropriate (that has not yet been discussed in class).
+// A stack is LIFO, meaning the last item added is the first one removed,
+// while a queue is FIFO, meaning the first item added is the first one removed.
+// A stack is useful for web browser history, where “back” returns the last page
+// visited. A queue is useful for CPU task scheduling, where processes are
+// handled in the order they arrive.
+
+
+
+//------------------//
+// Creating a queue //
+//------------------//
+console.log("Creating a queue");
+
+// 1. Implement the queue data structure described in the book. Instead of
+//    using 'let items = [];' use 'var items = []'. Note that this
+//    implementation does not use the prototype (see project).
+
+function Queue() {
+    var items = [];
+
+    this.enqueue = function(element) {
+        items.push(element);
+    };
+
+    this.dequeue = function() {
+        return items.shift();
+    };
+
+    this.front = function() {
+        return items[0];
+    };
+
+    this.isEmpty = function() {
+        return items.length === 0;
+    };
+
+    this.size = function() {
+        return items.length;
+    };
+
+    this.print = function() {
+        console.log(items.join(' '));
+    };
+}
+
+// 2. Write a simple test program that shows your queue works.
+var queue = new Queue();
+queue.enqueue("Alice");
+queue.enqueue("Bob");
+queue.enqueue("Charlie");
+queue.print();
+console.log(queue.dequeue());
+queue.print();
+
+
+
+//--------------------//
+// The priority queue //
+//--------------------//
+console.log("The priority queue");
+
+// The following class is used below.
+
+function QueueElement(element, priority) {
+  this.element = element;
+  this.priority = priority;
+}
+
+// 1. Finish the implementation below for the priority queue. Note that this
+//    implementation does not use the prototype.
+
+function PriorityQueue() {
+    var items = [];
+
+    this.enqueue = function(element, priority) {
+        var queueElement = new QueueElement(element, priority);
+        var added = false;
+
+        for (var i = 0; i < items.length; i++) {
+            if (queueElement.priority < items[i].priority) {
+                items.splice(i, 0, queueElement);
+                added = true;
+                break;
+            }
+        }
+
+        if (!added) {
+            items.push(queueElement);
+        }
+    };
+
+    this.dequeue = function() {
+        return items.shift();
+    };
+
+    this.front = function() {
+        return items[0];
+    };
+
+    this.isEmpty = function() {
+        return items.length === 0;
+    };
+
+    this.size = function() {
+        return items.length;
+    };
+
+    this.print = function() {
+        for (var i = 0; i < items.length; i++) {
+            console.log(`${items[i].element} - ${items[i].priority}`);
+        }
+    };
+}
+
+// 2. Write a simple test that makes sure the priority queue works as expected.
+var pq = new PriorityQueue();
+pq.enqueue("Alice", 2);
+pq.enqueue("Bob", 1);
+pq.enqueue("Charlie", 3);
+pq.print();
+console.log(pq.dequeue().element);
+pq.print();
+
+
+
+//---------------------------------//
+// The circular queue - Hot Potato //
+//---------------------------------//
+console.log("The circular queue - Hot Potato");
+
+// 1. Finish the implementation for the hot potato game. nameList contains the
+//    names of the participants, and num is how many times the potato is passed
+//    before a participant is ejected from the game (the one that holds the
+//    potato). Note that this is effectively a simulation of the game.
+
+function hotPotato(nameList, num) {
+    var queue = new Queue();
+
+    for (var i = 0; i < nameList.length; i++) {
+        queue.enqueue(nameList[i]);
+    }
+
+    while (queue.size() > 1) {
+        for (var i = 0; i < num; i++) {
+            queue.enqueue(queue.dequeue());
+        }
+        var eliminated = queue.dequeue();
+        console.log(`Eliminated: ${eliminated}`);
+    }
+
+    return queue.dequeue();
+}
+
+// 2. Test the code in (1).
+var names = ["Alice", "Bob", "Charlie", "David", "Eve"];
+var winner = hotPotato(names, 3);
+console.log(`Winner is: ${winner}`);
+
+
+
+</script>
+</head>
+<body>
+  See console!
+</body>
+</html>
